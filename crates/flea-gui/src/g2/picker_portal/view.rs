@@ -71,6 +71,10 @@ impl Picker {
         if self.filename_key(event, location_shortcut, window, cx) {
             return;
         }
+        if self.search_key(event, location_shortcut, window, cx) {
+            cx.stop_propagation();
+            return;
+        }
         if self.find.owner.typing() {
             if (location_shortcut
                 || confirm_shortcut
@@ -102,7 +106,7 @@ impl Picker {
         }
         if key == "escape" {
             cx.stop_propagation();
-            if self.find_escape(cx) {
+            if self.search_escape(cx) || self.find_escape(cx) {
                 return;
             }
             if self.escape_listing(cx) == crate::g2::picker_listing::Escape::Cancel {
@@ -170,7 +174,8 @@ impl Render for Picker {
         }
         self.read_control_focus(window);
         self.chrome.probe.clear();
-        let focused = self.focus.is_focused(window) || self.find.owner.typing();
+        let focused =
+            self.focus.is_focused(window) || self.find.owner.typing() || self.search.typing();
         let tips_blocked = self.chrome.menu_view.is_some()
             || self.chrome.menu_closing.is_some()
             || self.browse.path_view(cx).read(cx).jump.shown();
